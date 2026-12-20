@@ -52,13 +52,17 @@ export function readState(api) {
   let carDead = false;
   let speed = 0;
   if (rawInCar) {
-    car = toNumber(call('STORE_CAR_CHAR_IS_IN', char));
-    if (car) {
+    const candidate = toNumber(call('STORE_CAR_CHAR_IS_IN', char));
+    // CLEO returns -1 while entering or leaving a vehicle. Only a real handle
+    // may reach the car commands: GET_CAR_SPEED(-1) hangs until CLEO's 2s
+    // script timeout kills the mod.
+    if (candidate > 0) {
+      car = candidate;
       speed = toNumber(call('GET_CAR_SPEED', car));
       carDead = !!call('IS_CAR_DEAD', car);
     }
   }
-  const inCar = rawInCar && !!car && !carDead;
+  const inCar = rawInCar && car > 0 && !carDead;
 
   const rawWeapon = call('GET_CURRENT_CHAR_WEAPON', char);
   const weapon = normalizeWeaponId(rawWeapon);

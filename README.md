@@ -1,12 +1,14 @@
 # GTA III DSX Mod
 
+![GTA III – The Definitive Edition](docs/cover.jpg)
+
 Adaptive triggers, haptics and lightbar for **GTA III – The Definitive
 Edition** on PC, through [DSX](https://store.steampowered.com/app/1812620/DSX/).
 
-This is the first build (`0.1.0`) and a port of the San Andreas mod. The code is
-written without the game at hand: the state comes from CLEO Redux native
-commands, not from hardcoded memory addresses. Expect to tune thresholds in
-`config.json` on the first runs.
+This is the first build (`0.1.0`) and a port of the San Andreas mod. The state
+comes from CLEO Redux native commands, not from hardcoded memory addresses, so
+the mod works across supported game versions. The defaults were checked in
+game; tune thresholds in `config.json` if the feel needs adjustment.
 
 ## What it does
 
@@ -41,10 +43,10 @@ wins over aiming.
   supported by CLEO Redux 1.6 or newer (for example `1.0.17.37641`,
   `1.0.17.39540`, `1.0.112.6680`, `1.0.113.21181`).
 - [CLEO Redux](https://re.cleo.li/) 1.6 or newer installed in the game folder
-  (`...\Gameface\Binary\Win64\`), with Ultimate ASI Loader (`dinput8.dll` or
-  `version.dll`) and the **Dylib** plugin (`cleo\cleo_plugins\Dylib.cleo`). The
+  (`...\Gameface\Binaries\Win64\`), with Ultimate ASI Loader (`dinput8.dll` or
+  `version.dll`) and the **Dylib** plugin (`cleo\cleo_plugins\Dylib64.cleo`). The
   CLEO installer includes Dylib by default. A portable CLEO archive may not: if
-  `cleo_redux.log` says the bridge could not be loaded, copy `Dylib.cleo` from
+  `cleo_redux.log` says the bridge could not be loaded, copy `Dylib64.cleo` from
   the CLEO Redux release into `cleo\cleo_plugins\`.
 - DSX 3.2 or newer, running.
 - In DSX: **Settings → Networking → Mod system**, with the switches for
@@ -60,18 +62,18 @@ wins over aiming.
 
 1. Download `gta3-dsx-0.1.0.zip` from the releases page.
 2. Go to the game folder:
-   `...\Grand Theft Auto III - The Definitive Edition\Gameface\Binary\Win64\`
+   `...\Grand Theft Auto III - The Definitive Edition\Gameface\Binaries\Win64\`
    (the folder with `GTAIII.exe` and `cleo\`).
 3. Copy the `cleo` folder from the zip into that folder, merging with the
    existing `cleo` folder. The result must be:
    ```
-   ...\Gameface\Binary\Win64\cleo\gta3-dsx-mod\mod.json
-   ...\Gameface\Binary\Win64\cleo\gta3-dsx-mod\index.js
-   ...\Gameface\Binary\Win64\cleo\gta3-dsx-mod\effects.mjs
-   ...\Gameface\Binary\Win64\cleo\gta3-dsx-mod\state.mjs
-   ...\Gameface\Binary\Win64\cleo\gta3-dsx-mod\config.json
-   ...\Gameface\Binary\Win64\cleo\gta3-dsx-mod\gta_dsx_bridge.dll
-   ...\Gameface\Binary\Win64\cleo\gta3-dsx-mod\gta3-dsxhelper.exe
+   ...\Gameface\Binaries\Win64\cleo\gta3-dsx-mod\mod.json
+   ...\Gameface\Binaries\Win64\cleo\gta3-dsx-mod\index.js
+   ...\Gameface\Binaries\Win64\cleo\gta3-dsx-mod\effects.mjs
+   ...\Gameface\Binaries\Win64\cleo\gta3-dsx-mod\state.mjs
+   ...\Gameface\Binaries\Win64\cleo\gta3-dsx-mod\config.json
+   ...\Gameface\Binaries\Win64\cleo\gta3-dsx-mod\gta_dsx_bridge.dll
+   ...\Gameface\Binaries\Win64\cleo\gta3-dsx-mod\gta3-dsxhelper.exe
    ```
 4. Start the game. There is no key to press and no menu to open.
 
@@ -80,7 +82,7 @@ and the ASI loader.
 
 ## Verify
 
-- `cleo\cleo_redux.log` (next to `GTAIII.exe`, may be in `cleo\.config\`)
+- `cleo_redux.log` (next to `LibertyCity.exe`)
   has `[gta3-dsx] bridge init: ok` and `[gta3-dsx] loaded; ...`.
 - `%LOCALAPPDATA%\gta3-dsx-bridge.log` says the helper path and that the helper
   started.
@@ -91,7 +93,7 @@ and the ASI loader.
   `cleo_redux.log` (on foot, in car, speed, health, wanted, weapon, shooting).
 
 If the mod does nothing: check that CLEO Redux loads scripts (other `.js` scripts
-work), that `cleo\cleo_plugins\Dylib.cleo` exists, that DSX is running and the
+work), that `cleo\cleo_plugins\Dylib64.cleo` exists, that DSX is running and the
 Mod System switches are on, and that the log has no `native commands
 unavailable` lines for commands the mod needs.
 
@@ -133,13 +135,16 @@ before sending.
 ## How it works
 
 - The CLEO Redux JavaScript script (`index.js`, `effects.mjs`, `state.mjs`)
-  reads the game state with native GTA script commands (`GET_PLAYER_CHAR`,
+  reads the game state with native GTA script commands (`IS_PLAYER_PLAYING`,
+  `IS_PLAYER_DEAD`, `GET_PLAYER_CHAR`, `IS_CHAR_DEAD`,
   `IS_CHAR_IN_ANY_CAR`, `STORE_CAR_CHAR_IS_IN`, `GET_CAR_SPEED`,
-  `GET_CAR_HEALTH`, `GET_CHAR_HEALTH`, `IS_CHAR_SHOOTING`,
-  `GET_CURRENT_CHAR_WEAPON`, `STORE_WANTED_LEVEL`, `IS_PLAYER_PLAYING`,
-  `IS_CHAR_ON_FOOT`, ...). CLEO Redux maps these commands for each supported
-  game executable, so the mod contains no memory offsets and works across
-  supported DE versions.
+  `IS_CAR_DEAD`, `GET_CHAR_HEALTH`, `IS_CHAR_SHOOTING`,
+  `GET_CURRENT_CHAR_WEAPON`, `STORE_WANTED_LEVEL`, `IS_CHAR_ON_FOOT`, ...).
+  CLEO Redux maps these commands for each supported game executable, so the
+  mod contains no memory offsets and works across supported DE versions.
+  `STORE_CAR_CHAR_IS_IN` returns `-1` while entering or leaving a vehicle, so
+  only positive handles reach the car commands (`GET_CAR_SPEED(-1)` hangs
+  until CLEO's 2 s script timeout kills the script).
 - `gta_dsx_bridge.dll` is loaded by CLEO Redux through the Dylib plugin. The JS
   script calls its exports with `Memory.Fn.X64`; the bridge writes DSX JSON
   packets into shared memory (`Local\Gta3DsxQueue`) and starts
@@ -156,9 +161,11 @@ before sending.
 
 ## Known limits / first-run notes
 
-- This build was not run inside the game yet. The logic is unit-tested with
-  Node and the C parts compile cleanly with MinGW-w64, but the native command
-  behavior and effect feel must be checked in game.
+- Tested in game with CLEO Redux 1.6.0 and Ultimate ASI Loader: the script
+  loads, the bridge and helper start, DSX receives packets and the state log
+  shows sane on-foot, weapon, health and wanted values while playing.
+- The script ignores car handles `<= 0` from `STORE_CAR_CHAR_IS_IN`, so
+  entering or leaving a car never triggers the 2 s timeout hang described above.
 - GTA III DE does not expose the armour, water or flying-vehicle read commands
   used by the San Andreas mod. Armour stays 0 (the lightbar only uses health
   anyway), there is no water trigger reset, and flying vehicles read as normal
